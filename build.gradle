@@ -3,8 +3,9 @@ plugins {
 	id 'org.springframework.boot' version '3.5.5'
 	id 'io.spring.dependency-management' version '1.1.7'
 	id 'com.diffplug.spotless' version '6.21.0'
-	id 'io.freefair.lombok' version '8.4'
-	id 'io.freefair.aspectj.post-compile-weaving' version '8.4'
+	id 'io.freefair.lombok' version '9.0.0'
+	id 'io.freefair.aspectj.post-compile-weaving' version '9.0.0'
+	id "net.ltgt.errorprone" version "3.1.0"
 }
 
 group = 'com.example'
@@ -28,6 +29,7 @@ subprojects {
 	apply plugin: 'com.diffplug.spotless'
 	apply plugin: 'io.freefair.lombok'
 	apply plugin: 'io.freefair.aspectj.post-compile-weaving'
+	apply plugin: 'net.ltgt.errorprone'
 
 	tasks.withType(CopySpec).configureEach {
 		duplicatesStrategy = DuplicatesStrategy.EXCLUDE
@@ -61,11 +63,27 @@ subprojects {
 		implementation 'org.aspectj:aspectjrt:1.9.21'
 		implementation 'org.aspectj:aspectjweaver:1.9.21'
 
-		compileOnly 'org.projectlombok:lombok'
+		compileOnly 'org.projectlombok:lombok:1.18.38'
 		runtimeOnly 'com.h2database:h2'
-		annotationProcessor 'org.projectlombok:lombok'
+		annotationProcessor 'org.projectlombok:lombok:1.18.38'
 		testImplementation 'org.springframework.boot:spring-boot-starter-test'
 		testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+		// jspecify and nullaway
+		errorprone "com.uber.nullaway:nullaway:0.12.10" // e.g., "0.10.10"
+		implementation "org.jspecify:jspecify:1.0.0" // Or the latest stable version
+		errorprone "com.google.errorprone:error_prone_core:2.42.0" // e.g., "2.27.0"
+
+		tasks.withType(JavaCompile) {
+			options.compilerArgs << "--should-stop=ifError=FLOW"
+			options.errorprone {
+				option("NullAway:OnlyNullMarked", "true")
+				option("UnusedVariable", "OFF")
+				option("JavaUtilDate", "OFF")
+				check("NullAway", net.ltgt.gradle.errorprone.CheckSeverity.ERROR) // Or WARNING
+				error("NullAway")
+			}
+		}
 	}
 
 }

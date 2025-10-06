@@ -7,11 +7,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import lombok.Data;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
 
 @Data
 @Entity
+@NullMarked
 public class Country {
   @Id
   private String code; // ISO country code
